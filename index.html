@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPI Koding & AI - Mengenal Teknologi Digital</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Custom Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes pulseAlert {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        .animate-zoom-in { animation: zoomIn 0.4s ease-out forwards; }
+        .animate-pulse-alert { animation: pulseAlert 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+        /* Custom Scrollbar for Textareas/Containers */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body class="bg-slate-950 font-sans text-slate-200 selection:bg-cyan-500/50 overflow-hidden h-screen flex flex-col">
+
+    <!-- Top Header Bergaya Dashboard Digital -->
+    <header class="bg-slate-900/80 backdrop-blur-md border-b border-cyan-500/30 text-white p-4 shadow-[0_4px_20px_rgba(6,182,212,0.15)] flex justify-between items-center z-20 relative shrink-0">
+        <div class="flex items-center gap-3">
+            <div class="p-2 bg-cyan-500/20 rounded-lg border border-cyan-400/50 flex items-center justify-center">
+                <i class="fa-solid fa-terminal text-cyan-400 text-2xl"></i>
+            </div>
+            <h1 class="text-2xl font-mono font-bold tracking-wider text-cyan-50">MPI <span class="text-cyan-400">Koding & AI</span></h1>
+        </div>
+        
+        <!-- Navigasi Kanan -->
+        <div class="flex items-center gap-4" id="header-nav">
+            <!-- Tombol Kembali & Fullscreen akan di-render via JS -->
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow p-6 flex items-center justify-center relative overflow-hidden h-full">
+        <!-- Ornamen Grid Latar Belakang -->
+        <div class="absolute inset-0 opacity-[0.03] pointer-events-none" 
+             style="background-image: linear-gradient(#06b6d4 1px, transparent 1px), linear-gradient(90deg, #06b6d4 1px, transparent 1px); background-size: 40px 40px;">
+        </div>
+
+        <!-- Panel Konten Utama -->
+        <div id="app-content" class="max-w-6xl w-full bg-slate-900 border border-slate-700 shadow-[0_0_40px_rgba(0,0,0,0.5)] rounded-3xl overflow-hidden h-full max-h-[85vh] relative z-10 flex flex-col">
+            <!-- Konten Dinamis Dirender di Sini -->
+        </div>
+    </main>
+
+    <!-- Modal Panduan Global -->
+    <div id="guide-modal" class="hidden absolute inset-0 z-[100] flex items-center justify-center p-6">
+        <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-md" onclick="toggleGuide(false)"></div>
+        <div class="bg-slate-800 border border-cyan-500/50 w-full max-w-3xl rounded-3xl p-10 shadow-[0_0_40px_rgba(6,182,212,0.3)] z-10 relative animate-zoom-in">
+            <button onclick="toggleGuide(false)" class="absolute top-6 right-6 text-slate-500 hover:text-rose-400 transition-colors">
+                <i class="fa-solid fa-circle-xmark text-4xl"></i>
+            </button>
+            <h2 class="text-4xl font-extrabold text-cyan-400 mb-8 flex items-center gap-4 font-mono">
+                <i class="fa-solid fa-circle-info text-cyan-500 text-5xl"></i> PANDUAN PENGGUNAAN
+            </h2>
+            <ul class="space-y-6 text-2xl text-slate-300">
+                <li class="flex gap-4"><strong class="text-cyan-500">1.</strong> Sentuh menu di layar beranda untuk memilih aktivitas.</li>
+                <li class="flex gap-4"><strong class="text-cyan-500">2.</strong> <strong class="text-white">Rangkuman Materi:</strong> Baca ringkasan pelajaranmu di sini.</li>
+                <li class="flex gap-4"><strong class="text-cyan-500">3.</strong> <strong class="text-white">Ayo Berpetualang:</strong> Mainkan game dari tingkat Mudah hingga Sulit.</li>
+                <li class="flex gap-4"><strong class="text-cyan-500">4.</strong> <strong class="text-white">Evaluasi & Asesmen:</strong> Uji kemampuanmu dan kerjakan proyek seru.</li>
+                <li class="flex gap-4"><strong class="text-cyan-500">5.</strong> Gunakan tombol <strong class="text-cyan-400">"MENU UTAMA"</strong> di atas untuk berganti halaman.</li>
+            </ul>
+            <button onclick="toggleGuide(false)" class="w-full mt-10 bg-cyan-600 hover:bg-cyan-500 text-white py-4 rounded-xl text-2xl font-bold transition-all active:scale-95 font-mono">
+                SAYA MENGERTI
+            </button>
+        </div>
+    </div>
+
+<script>
+// --- DATA APP ---
+const materiData = [
+  {
+    title: "1. Mengenal Perangkat Digital",
+    icon: '<i class="fa-solid fa-microchip text-cyan-400 text-5xl"></i>',
+    content: "Tahukah kamu bedanya teknologi analog dan digital?\n\n🔌 Teknologi Analog: Bekerja secara manual atau dengan mesin sederhana (contoh: jam dinding jarum, surat kertas, radio putar). Biasanya butuh waktu lebih lama.\n\n💻 Teknologi Digital: Bekerja menggunakan sistem elektronik komputer (contoh: jam digital, smartphone, pesan email). Lebih cepat, canggih, dan praktis.\n\nPerangkat digital memproses semua informasi menggunakan bahasa mesin komputer (angka 0 dan 1)."
+  },
+  {
+    title: "2. Manfaat & Isi Teknologi",
+    icon: '<i class="fa-solid fa-thumbs-up text-emerald-400 text-5xl"></i>',
+    content: "Dunia digital sangat seru! Kita bisa menggunakannya untuk:\n1. Belajar: Mencari informasi di mesin pencari (Google).\n2. Berkomunikasi: Mengirim pesan atau panggilan video dengan keluarga jauh.\n3. Berkreasi: Menggambar digital atau membuat presentasi.\n4. Hiburan: Bermain game edukasi dan menonton video bermanfaat.\n\nSemua keseruan ini bisa terjadi berkat 2 bagian penting ini:\n\n💻 1. Perangkat Keras (Hardware)\nAlat yang wujud fisiknya bisa kita sentuh. Contoh:\n- Layar (Monitor) untuk melihat gambar.\n- Papan Ketik (Keyboard) & Mouse untuk mengetik dan menunjuk.\n- Mesin (CPU) sebagai 'otak' komputer.\n\n🎨 2. Perangkat Lunak (Software)\nProgram di dalam alat yang tidak bisa disentuh. Contoh:\n- Sistem Operasi (seperti Windows atau Android) agar alat bisa hidup.\n- Aplikasi (seperti program menggambar Paint, peramban web, atau game edukasi)."
+  },
+  {
+    title: "3. Keamanan & Jejak Digital",
+    icon: '<i class="fa-solid fa-shield-halved text-rose-400 text-5xl"></i>',
+    content: "Walau sangat seru, kita harus selalu BIJAK! \n\n1. Jaga Rahasia: Jangan pernah membagikan kata sandi (password), alamat rumah, atau nama sekolah ke orang tak dikenal di internet.\n2. Jejak Digital: Semua foto dan tulisan yang kita masukkan ke internet akan terekam selamanya. Jadi, menulislah yang sopan.\n3. Batasi Waktu Layar (Screen Time): Jangan bermain gawai (gadget) terlalu lama agar mata, otak, dan tubuhmu tetap sehat."
+  }
+];
+
+const petualanganData = {
+  1: {
+    title: "Level 1: Hutan Perangkat Keras",
+    tantangan: {
+      mudah: { q: "Alat apa yang biasa kita gunakan untuk mengetik huruf dan angka ke dalam komputer?", options: ["Monitor", "Keyboard", "Printer"], ans: "Keyboard" },
+      sedang: { q: "Aplikasi permainan, peramban web (browser), dan program pengolah kata termasuk dalam kategori...", options: ["Perangkat Keras (Hardware)", "Perangkat Lunak (Software)", "Sistem Operasi"], ans: "Perangkat Lunak (Software)" },
+      sulit: { q: "Bagaimana cara komputer mengerti perintah kita secara mendasar?", options: ["Melalui gelombang suara", "Melalui bahasa biner (0 dan 1)", "Melalui bahasa Inggris"], ans: "Melalui bahasa biner (0 dan 1)" }
+    }
+  },
+  2: {
+    title: "Level 2: Kota Informasi",
+    tantangan: {
+      mudah: { q: "Jika kita ingin mencari informasi tentang 'Dinosaurus' di internet, aplikasi apa yang kita gunakan?", options: ["Mesin Pencari (Search Engine)", "Aplikasi Kamera", "Kalkulator"], ans: "Mesin Pencari (Search Engine)" },
+      sedang: { q: "Manakah kegiatan di bawah ini yang merupakan pemanfaatan teknologi digital untuk komunikasi?", options: ["Mengetik cerita di Microsoft Word", "Melakukan panggilan video dengan Nenek", "Menonton TV sendirian"], ans: "Melakukan panggilan video dengan Nenek" },
+      sulit: { q: "Internet adalah jaringan komputer yang terhubung di seluruh dunia. Apa fungsi utama dari jaringan ini?", options: ["Agar komputer menjadi lebih berat", "Untuk berbagi data dan informasi dengan cepat", "Untuk menyimpan listrik tambahan"], ans: "Untuk berbagi data dan informasi dengan cepat" }
+    }
+  },
+  3: {
+    title: "Level 3: Benteng Keamanan",
+    tantangan: {
+      mudah: { q: "Ada seseorang yang baru kamu kenal di internet meminta alamat rumahmu. Apa yang harus kamu lakukan?", options: ["Memberikannya agar dapat hadiah", "Menolak dan memberitahu orang tua/guru", "Memberikan alamat rumah teman"], ans: "Menolak dan memberitahu orang tua/guru" },
+      sedang: { q: "Mengapa kita harus membatasi waktu menatap layar (Screen Time)?", options: ["Agar gawai tidak cepat rusak", "Agar mata tetap sehat dan badan tidak kurang gerak", "Agar tagihan listrik tidak mahal"], ans: "Agar mata tetap sehat dan badan tidak kurang gerak" },
+      sulit: { q: "Apa yang dimaksud dengan 'Jejak Digital'?", options: ["Bekas jari kita di layar HP", "Langkah kaki kita saat membawa laptop", "Jejak data atau aktivitas yang kita tinggalkan saat menggunakan internet"], ans: "Jejak data atau aktivitas yang kita tinggalkan saat menggunakan internet" }
+    }
+  }
+};
+
+const evaluasiData = [
+  // LEVEL MUDAH
+  { type: 'mcq', level: "Mudah", q: "Perangkat yang layarnya bisa kita sentuh langsung untuk memberikan perintah adalah...", options: ["Mouse", "Tablet", "Printer"], ans: "Tablet" },
+  { type: 'tf', level: "Mudah", q: "Papan Ketik (Keyboard) adalah contoh dari Perangkat Lunak (Software).", ans: "Salah" },
+  { type: 'fill', level: "Mudah", q: "Bagian dari komputer yang wujud fisiknya bisa kita sentuh secara langsung disebut Perangkat ____", ans: ["Keras", "Hardware"] },
+  { type: 'mcq', level: "Mudah", q: "Jika kita ingin menggambar di komputer, aplikasi apa yang paling cocok digunakan?", options: ["Kalkulator", "Aplikasi Paint/Menggambar", "Pemutar Musik"], ans: "Aplikasi Paint/Menggambar" },
+  { type: 'tf', level: "Mudah", q: "Kata sandi (password) akun kita boleh dibagikan kepada teman sekelas.", ans: "Salah" },
+  
+  // LEVEL SEDANG
+  { type: 'match', level: "Sedang", q: "Jodohkan istilah berikut dengan contohnya yang tepat! (Sentuh kiri, lalu sentuh pasangannya di kanan)", 
+    pairs: [
+      { left: "Mesin Pencari", right: "Google" },
+      { left: "Sistem Operasi", right: "Windows" },
+      { left: "Perangkat Keras", right: "Monitor" }
+    ] 
+  },
+  { type: 'mcq', level: "Sedang", q: "Apa perbedaan utama antara Perangkat Keras dan Perangkat Lunak?", options: ["Perangkat keras ada di dalam internet, perangkat lunak ada di luar", "Perangkat keras berupa mesin fisik, perangkat lunak berupa program di dalamnya", "Perangkat keras selalu berukuran kecil, perangkat lunak besar"], ans: "Perangkat keras berupa mesin fisik, perangkat lunak berupa program di dalamnya" },
+  { type: 'tf', level: "Sedang", q: "Teknologi analog biasanya bekerja lebih cepat dan lebih canggih dibandingkan teknologi digital.", ans: "Salah" },
+  { type: 'fill', level: "Sedang", q: "Semua foto, video, dan tulisan yang kita unggah ke internet akan terekam menjadi ____ Digital.", ans: ["Jejak"] },
+  { type: 'mcq', level: "Sedang", q: "Jika kita menemukan informasi di internet yang menjanjikan hadiah gratis secara tiba-tiba, sikap yang benar adalah...", options: ["Segera mengklik link tersebut", "Abaikan dan tanyakan kebenarannya pada orang tua/guru", "Bagikan ke semua teman di grup chat"], ans: "Abaikan dan tanyakan kebenarannya pada orang tua/guru" },
+
+  // LEVEL SULIT
+  { type: 'match', level: "Sulit", q: "Jodohkan masalah di dunia digital ini dengan solusi (cara mengatasi) yang paling bijak!", 
+    pairs: [
+      { left: "Mata Lelah & Mengantuk", right: "Batasi Waktu Layar" },
+      { left: "Mendapat Komentar Kasar", right: "Lapor Orang Tua/Guru" },
+      { left: "Akun Mudah Diretas", right: "Gunakan Sandi Kuat" }
+    ] 
+  },
+  { type: 'mcq', level: "Sulit", q: "Mengapa jejak digital dikatakan bersifat permanen (sulit dihapus)?", options: ["Karena internet tidak pernah dimatikan", "Karena data yang diunggah bisa saja sudah disalin atau disimpan oleh orang lain", "Karena perangkat keras komputer terbuat dari bahan yang kuat"], ans: "Karena data yang diunggah bisa saja sudah disalin atau disimpan oleh orang lain" },
+  { type: 'tf', level: "Sulit", q: "Syarat membuat kata sandi (password) yang kuat adalah menggunakan nama hewan peliharaan ditambah tahun lahir saja.", ans: "Salah" },
+  { type: 'fill', level: "Sulit", q: "Saat mencari informasi tugas di internet, kita tidak boleh langsung menyalin semuanya (copy-paste). Kita harus ____ informasi tersebut terlebih dahulu.", ans: ["Membaca", "Menyaring", "Memahami"] },
+  { type: 'mcq', level: "Sulit", q: "Budi bermain game online seharian hingga lupa makan dan belajar. Dampak negatif dari kegiatan Budi adalah...", options: ["Budi menjadi ahli komputer", "Kesehatan Budi menurun dan prestasi belajarnya terganggu", "Budi akan mendapat hadiah dari pembuat game"], ans: "Kesehatan Budi menurun dan prestasi belajarnya terganggu" }
+];
+
+
+// --- STATE MANAGEMENT ---
+let currentScreen = 'welcome';
+let userData = { nama: '', asalSekolah: '' };
+let isFullscreen = false;
+
+// Petualangan State
+let completedChallenges = [];
+let petLevel = null;
+let petDiff = null;
+let petFeedback = null;
+
+// Materi State
+let activeMateriTab = 0;
+
+// Evaluasi State
+let evCurrentQ = 0;
+let evScore = 0;
+let evShowResult = false;
+let evFillInput = "";
+let evFillFeedback = null;
+let evMatchState = { lefts: [], rights: [], selectedLeft: null, selectedRight: null, matched: [] };
+
+// HOTS State
+let hotsShowRubric = false;
+let hotsAnswer = "";
+
+
+// --- MAIN RENDER FUNCTION ---
+function render() {
+    updateHeader();
+    const container = document.getElementById('app-content');
+    
+    switch(currentScreen) {
+        case 'welcome': container.innerHTML = getWelcomeHTML(); break;
+        case 'tujuan': container.innerHTML = getTujuanHTML(); break;
+        case 'home': container.innerHTML = getHomeHTML(); break;
+        case 'materi': container.innerHTML = getMateriHTML(); break;
+        case 'petualangan': container.innerHTML = getPetualanganHTML(); break;
+        case 'evaluasi': container.innerHTML = getEvaluasiHTML(); break;
+        case 'asesmen': container.innerHTML = getAsesmenHTML(); break;
+        case 'hots': container.innerHTML = getHotsHTML(); break;
+        default: container.innerHTML = getWelcomeHTML();
+    }
+}
+
+function setScreen(screen) {
+    currentScreen = screen;
+    render();
+}
+
+function updateHeader() {
+    const nav = document.getElementById('header-nav');
+    let html = '';
+    
+    if (currentScreen !== 'welcome' && currentScreen !== 'home' && currentScreen !== 'tujuan') {
+        html += `<button onclick="setScreen('home')" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-xl transition-all font-semibold active:scale-95 border border-cyan-500/30 shadow-[0_0_10px_rgba(6,182,212,0.2)]">
+            <i class="fa-solid fa-arrow-left text-cyan-400"></i> <span class="text-cyan-100">MENU UTAMA</span>
+        </button>`;
+    }
+    
+    html += `<button onclick="toggleFullScreen()" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-xl transition-all font-semibold active:scale-95 border border-cyan-500/30 shadow-[0_0_10px_rgba(6,182,212,0.2)]">
+        <i id="fs-icon" class="fa-solid ${isFullscreen ? 'fa-compress' : 'fa-expand'} text-emerald-400"></i>
+        <span id="fs-text" class="text-emerald-100">${isFullscreen ? 'KECILKAN' : 'LAYAR PENUH'}</span>
+    </button>`;
+    
+    nav.innerHTML = html;
+}
+
+// --- UTILS ---
+function toggleGuide(show) {
+    const modal = document.getElementById('guide-modal');
+    if (show) modal.classList.remove('hidden');
+    else modal.classList.add('hidden');
+}
+
+function toggleFullScreen() {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => console.error(err));
+    } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+    }
+}
+document.addEventListener('fullscreenchange', () => {
+    isFullscreen = !!document.fullscreenElement;
+    updateHeader();
+});
+
+function shuffle(array) {
+    return array.slice().sort(() => Math.random() - 0.5);
+}
+
+
+// --- SCREEN HTML GENERATORS ---
+
+// 1. WELCOME
+function getWelcomeHTML() {
+    return `
+    <div class="p-10 flex flex-col items-center justify-center h-full relative animate-fade-in w-full overflow-y-auto">
+        <div class="text-center mb-8 shrink-0">
+            <h1 class="text-5xl font-black text-cyan-400 mb-4 tracking-tight drop-shadow-[0_0_15px_rgba(6,182,212,0.5)] font-mono">
+                <span class="text-slate-300">MULAI:</span> Belajar Koding & AI
+            </h1>
+            <div class="bg-cyan-950/50 inline-block px-8 py-3 rounded-full border border-cyan-500/50 shadow-[0_0_10px_rgba(6,182,212,0.2)]">
+                <p class="text-2xl font-bold text-cyan-200">Bab 2: Canggih, Seru, tetapi Harus Bijak!</p>
+            </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-10 w-full max-w-5xl items-stretch h-full min-h-[400px]">
+            <div class="flex-1 bg-gradient-to-br from-slate-800 to-slate-900 border border-cyan-500/30 rounded-3xl p-8 text-slate-200 shadow-lg flex flex-col justify-center relative overflow-hidden group">
+                <div class="absolute top-0 right-0 opacity-5 transform translate-x-4 -translate-y-4 group-hover:scale-110 transition-transform duration-700">
+                    <i class="fa-solid fa-microchip text-cyan-400" style="font-size: 16rem;"></i>
+                </div>
+                <div class="flex items-center gap-4 mb-6 z-10 border-b border-slate-700 pb-4">
+                    <div class="bg-slate-900 p-3 rounded-xl border border-cyan-500/50 shadow-[0_0_10px_rgba(6,182,212,0.3)]">
+                        <i class="fa-solid fa-comment-dots text-cyan-400 text-3xl"></i>
+                    </div>
+                    <h2 class="text-3xl font-extrabold text-white">Sapaan Pak Rahmat</h2>
+                </div>
+                <p class="text-2xl leading-relaxed font-medium z-10 italic text-cyan-50">
+                    "Halo anak-anak hebat! Selamat datang di dunia digital. Mari kita belajar bersama menjadi pengguna teknologi yang canggih, seru, dan pastinya bijak. Jangan lupa berdoa sebelum mulai, ya! Tetap semangat!"
+                </p>
+            </div>
+
+            <div class="flex-1 bg-slate-800 border border-slate-700 rounded-3xl p-8 shadow-lg flex flex-col">
+                <h3 class="text-2xl font-bold text-cyan-300 mb-6 border-b border-slate-700 pb-4 font-mono">
+                    &gt; ISI DATA DIRI
+                </h3>
+                <div class="space-y-6 flex-grow">
+                    <div>
+                        <label class="flex items-center gap-2 text-xl font-bold text-slate-400 mb-2">
+                            <i class="fa-solid fa-user text-cyan-500"></i> NAMA LENGKAP
+                        </label>
+                        <input type="text" id="inp-nama" value="${userData.nama}" placeholder="Ketik namamu di sini..." class="w-full text-2xl p-4 rounded-xl bg-slate-900 border border-slate-600 text-cyan-200 placeholder-slate-600 focus:border-cyan-400 outline-none font-mono">
+                    </div>
+                    <div>
+                        <label class="flex items-center gap-2 text-xl font-bold text-slate-400 mb-2">
+                            <i class="fa-solid fa-school text-emerald-500"></i> ASAL SEKOLAH
+                        </label>
+                        <input type="text" id="inp-asal" value="${userData.asalSekolah}" placeholder="Contoh: SDN Nusantara 1" class="w-full text-2xl p-4 rounded-xl bg-slate-900 border border-slate-600 text-emerald-200 placeholder-slate-600 focus:border-emerald-400 outline-none font-mono">
+                    </div>
+                    <p id="welcome-err" class="text-rose-400 font-mono font-bold text-lg animate-pulse-alert bg-rose-500/10 p-3 rounded-lg border border-rose-500/30 hidden"></p>
+                </div>
+                <div class="flex gap-4 mt-8">
+                    <button onclick="toggleGuide(true)" class="flex-1 flex justify-center items-center gap-2 bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-500 py-4 rounded-xl text-xl font-bold transition-all active:scale-95">
+                        <i class="fa-solid fa-circle-info"></i> PANDUAN
+                    </button>
+                    <button onclick="handleStartWelcome()" class="flex-[2] flex justify-center items-center gap-2 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 border border-cyan-400/50 text-white py-4 rounded-xl text-2xl font-black shadow-[0_0_15px_rgba(6,182,212,0.4)] transition-all active:scale-95 font-mono tracking-widest">
+                        <i class="fa-solid fa-play"></i> MULAI
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>`;
+}
+function handleStartWelcome() {
+    let n = document.getElementById('inp-nama').value;
+    let s = document.getElementById('inp-asal').value;
+    if(!n.trim() || !s.trim()){
+        let err = document.getElementById('welcome-err');
+        err.innerText = "Tolong lengkapi Nama dan Asal Sekolah ya!";
+        err.classList.remove('hidden');
+        return;
+    }
+    userData.nama = n;
+    userData.asalSekolah = s;
+    setScreen('tujuan');
+}
+
+// 2. TUJUAN
+function getTujuanHTML() {
+    return `
+    <div class="p-10 flex flex-col items-center justify-center h-full animate-fade-in relative w-full overflow-y-auto">
+        <div class="bg-emerald-500/20 p-5 rounded-full mb-6 shadow-[0_0_20px_rgba(16,185,129,0.3)] border border-emerald-400/50 shrink-0">
+            <i class="fa-solid fa-bullseye text-emerald-400 text-6xl"></i>
+        </div>
+        <h2 class="text-5xl font-extrabold text-emerald-400 mb-4 text-center font-mono shrink-0">TUJUAN BELAJAR KITA</h2>
+        <p class="text-2xl text-slate-400 mb-10 text-center font-medium shrink-0">Halo <span class="text-cyan-300">${userData.nama}</span>, target kita hari ini adalah:</p>
+        
+        <div class="w-full max-w-4xl space-y-6 mb-12">
+            ${[
+                "Memahami konsep dasar teknologi digital & analog.",
+                "Memahami perangkat keras dan perangkat lunak komputer.",
+                "Memahami keamanan dan privasi informasi pribadi."
+            ].map((t, i) => `
+                <div class="flex items-center gap-6 bg-slate-800 border border-slate-600 p-6 rounded-2xl shadow-lg transition-all transform hover:-translate-y-1">
+                    <div class="bg-emerald-900/50 border border-emerald-500 text-emerald-400 w-14 h-14 flex items-center justify-center rounded-full text-3xl font-black shrink-0">${i+1}</div>
+                    <p class="text-3xl font-semibold text-slate-200 leading-snug">${t}</p>
+                </div>
+            `).join('')}
+        </div>
+        <button onclick="setScreen('home')" class="shrink-0 flex justify-center items-center gap-3 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 border border-emerald-400/50 text-white px-12 py-5 rounded-2xl text-3xl font-black shadow-[0_0_20px_rgba(16,185,129,0.4)] active:scale-95 font-mono">
+            SIAP! LANJUT KE MENU <i class="fa-solid fa-arrow-right"></i>
+        </button>
+    </div>`;
+}
+
+// 3. HOME
+function getHomeHTML() {
+    const menus = [
+        { id: 'materi', title: 'RANGKUMAN MATERI', icon: 'fa-book-open', color: 'from-emerald-600 to-teal-600 border-emerald-400/50' },
+        { id: 'petualangan', title: 'AYO BERPETUALANG', icon: 'fa-gamepad', color: 'from-cyan-600 to-blue-600 border-cyan-400/50' },
+        { id: 'evaluasi', title: 'EVALUASI (15 SOAL)', icon: 'fa-pen-nib', color: 'from-purple-600 to-fuchsia-600 border-purple-400/50' },
+        { id: 'asesmen', title: 'ASESMEN PROYEK', icon: 'fa-clipboard-list', color: 'from-blue-700 to-indigo-700 border-indigo-400/50' },
+        { id: 'hots', title: 'TANTANGAN CERITA', icon: 'fa-brain', color: 'from-orange-600 to-rose-600 border-orange-400/50' },
+    ];
+    
+    return `
+    <div class="p-10 flex flex-col items-center justify-center h-full animate-zoom-in w-full overflow-y-auto">
+        <h2 class="text-4xl font-extrabold text-center mb-2 text-white font-mono tracking-wide shrink-0">
+            HALO, <span class="text-cyan-400">${userData.nama || 'Pahlawan Digital'}! 🚀</span>
+        </h2>
+        <p class="text-2xl font-bold text-center mb-10 text-slate-400 max-w-2xl font-mono shrink-0">
+            ${userData.asalSekolah ? `[Sekolah: ${userData.asalSekolah}]` : '[Selamat Datang!]'}
+        </p>
+        <div class="flex flex-wrap justify-center gap-8 w-full max-w-5xl">
+            ${menus.map(m => `
+                <button onclick="setScreen('${m.id}')" class="bg-gradient-to-r ${m.color} border w-64 text-white p-6 rounded-3xl transform transition-all hover:-translate-y-2 active:scale-95 flex flex-col items-center justify-center group shadow-lg">
+                    <div class="group-hover:scale-110 transition-transform duration-300 drop-shadow-md mb-3">
+                        <i class="fa-solid ${m.icon} text-6xl"></i>
+                    </div>
+                    <span class="text-xl font-bold text-center font-mono tracking-widest">${m.title}</span>
+                </button>
+            `).join('')}
+        </div>
+    </div>`;
+}
+
+// 4. MATERI
+function getMateriHTML() {
+    let tabsHtml = materiData.map((m, i) => `
+        <button onclick="activeMateriTab=${i}; render();" class="p-6 rounded-2xl text-left font-bold text-xl transition-all active:scale-95 border-2 ${activeMateriTab === i ? 'bg-cyan-950/50 border-cyan-400 text-cyan-300 shadow-[0_0_15px_rgba(6,182,212,0.2)]' : 'bg-slate-800 border-slate-700 text-slate-400 hover:bg-slate-700 hover:text-slate-200'}">
+            ${m.title}
+        </button>
+    `).join('');
+    
+    let activeData = materiData[activeMateriTab];
+
+    return `
+    <div class="flex h-full w-full animate-fade-in overflow-hidden">
+        <div class="w-1/3 bg-slate-900 border-r border-slate-700 p-6 flex flex-col gap-4 overflow-y-auto">
+            <h3 class="text-2xl font-bold mb-4 text-cyan-400 border-b border-slate-700 pb-2 font-mono">DAFTAR MATERI</h3>
+            ${tabsHtml}
+        </div>
+        <div class="w-2/3 p-10 flex flex-col items-center animate-fade-in overflow-y-auto h-full">
+            <div class="bg-slate-900 border border-cyan-500/50 p-6 rounded-2xl mb-8 shadow-[0_0_20px_rgba(6,182,212,0.2)] shrink-0">
+                ${activeData.icon}
+            </div>
+            <h2 class="text-4xl font-extrabold text-cyan-100 mb-8 text-center font-mono shrink-0">${activeData.title}</h2>
+            <div class="bg-slate-950 border border-slate-700 p-8 rounded-2xl w-full max-w-3xl shrink-0">
+                <div class="text-2xl leading-relaxed text-slate-300 space-y-4 text-justify whitespace-pre-line">${activeData.content}</div>
+            </div>
+        </div>
+    </div>`;
+}
+
+// 5. PETUALANGAN
+function getPetualanganHTML() {
+    if (!petLevel) {
+        let totalLvl = Object.keys(petualanganData).length;
+        let isLvlCompleted = (l) => ['mudah','sedang','sulit'].every(d => completedChallenges.includes(`${l}-${d}`));
+        let compCount = [1,2,3].filter(isLvlCompleted).length;
+        let pct = (compCount / totalLvl) * 100;
+
+        let lvlsHtml = [1,2,3].map(l => {
+            let isComp = isLvlCompleted(l);
+            return `
+            <button onclick="petLevel=${l}; render();" class="relative border-2 p-10 rounded-3xl shadow-[0_0_15px_rgba(0,0,0,0.5)] transition-all w-64 flex flex-col items-center hover:-translate-y-2 active:scale-95 ${isComp ? 'bg-slate-800 border-emerald-500 hover:bg-slate-700' : 'bg-slate-800 border-slate-600 hover:border-cyan-400 hover:bg-slate-700'}">
+                ${isComp ? `<div class="absolute -top-5 -right-5 bg-emerald-500 text-white p-2 rounded-full border-4 border-slate-900 shadow-[0_0_15px_rgba(16,185,129,0.8)]"><i class="fa-solid fa-check text-2xl"></i></div>` : ''}
+                <i class="fa-solid fa-star text-6xl mb-4 ${isComp ? 'text-emerald-400 drop-shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'text-yellow-400 drop-shadow-[0_0_10px_rgba(250,204,21,0.5)]'}"></i>
+                <span class="text-2xl font-bold text-center ${isComp ? 'text-emerald-400' : 'text-white'}">${petualanganData[l].title}</span>
+                ${isComp ? `<span class="mt-4 bg-emerald-900/50 text-emerald-300 px-4 py-1 rounded-full text-sm font-mono border border-emerald-500/50">SELESAI</span>` : ''}
+            </button>`;
+        }).join('');
+
+        return `
+        <div class="p-10 flex flex-col items-center justify-center h-full animate-fade-in w-full overflow-y-auto">
+            <h2 class="text-4xl font-extrabold mb-6 text-cyan-400 font-mono tracking-widest shrink-0"><i class="fa-solid fa-gamepad mr-3"></i>PILIH LEVEL</h2>
+            <div class="w-full max-w-2xl mb-12 shrink-0">
+                <div class="flex justify-between text-cyan-300 font-mono mb-2 text-xl font-bold"><span>PROGRES MISI:</span><span>${compCount} / ${totalLvl} SELESAI</span></div>
+                <div class="w-full bg-slate-800 rounded-full h-5 border-2 border-slate-600 overflow-hidden">
+                    <div class="bg-emerald-500 h-full transition-all duration-700 shadow-[0_0_15px_rgba(16,185,129,0.8)]" style="width: ${pct}%"></div>
+                </div>
+            </div>
+            <div class="flex flex-wrap justify-center gap-8 shrink-0">${lvlsHtml}</div>
+        </div>`;
+    }
+
+    if (!petDiff) {
+        let diffsHtml = ['mudah','sedang','sulit'].map(d => {
+            let isComp = completedChallenges.includes(`${petLevel}-${d}`);
+            let cols = {
+                mudah: 'bg-emerald-600 hover:bg-emerald-500 border-emerald-400/50',
+                sedang: 'bg-orange-600 hover:bg-orange-500 border-orange-400/50',
+                sulit: 'bg-rose-600 hover:bg-rose-500 border-rose-400/50'
+            }[d];
+            return `
+            <button onclick="petDiff='${d}'; render();" class="relative ${cols} border-2 text-white py-6 px-12 rounded-2xl text-3xl font-bold uppercase transform transition-all active:scale-95 hover:scale-105 font-mono tracking-widest flex flex-col items-center">
+                ${isComp ? `<div class="absolute -top-3 -right-3 bg-slate-900 text-emerald-400 p-1.5 rounded-full border-2 border-emerald-500"><i class="fa-solid fa-check text-xl"></i></div>` : ''}
+                ${d}
+                ${isComp ? `<span class="text-sm mt-2 text-white/90 font-medium">✓ TUNTAS</span>` : ''}
+            </button>`;
+        }).join('');
+
+        return `
+        <div class="p-10 flex flex-col items-center justify-center h-full animate-zoom-in relative w-full overflow-y-auto">
+            <button onclick="petLevel=null; render();" class="absolute top-6 left-6 text-cyan-500 font-bold text-xl flex items-center gap-2 hover:bg-slate-800 p-2 rounded-lg border border-transparent hover:border-cyan-500/30">
+                <i class="fa-solid fa-arrow-left"></i> KEMBALI
+            </button>
+            <h2 class="text-4xl font-extrabold mb-4 text-cyan-100 shrink-0 mt-10">${petualanganData[petLevel].title}</h2>
+            <p class="text-2xl mb-10 text-slate-400 font-mono shrink-0">PILIH TANTANGAN (SELESAIKAN SEMUA):</p>
+            <div class="flex flex-wrap justify-center gap-6 shrink-0">${diffsHtml}</div>
+        </div>`;
+    }
+
+    // Tanya Jawab Petualangan
+    let qData = petualanganData[petLevel].tantangan[petDiff];
+    
+    if (petFeedback) {
+        let isBtn = petFeedback === 'benar';
+        return `
+        <div class="absolute inset-0 bg-slate-950/95 z-30 flex flex-col items-center justify-center animate-zoom-in rounded-3xl backdrop-blur-md">
+            ${isBtn ? `
+                <i class="fa-solid fa-circle-check text-emerald-400 text-8xl mb-6 animate-bounce drop-shadow-[0_0_20px_rgba(16,185,129,0.5)]"></i>
+                <h2 class="text-6xl font-extrabold text-emerald-400 mb-8 font-mono">MISI BERHASIL!</h2>
+                <button onclick="petDiff=null; petFeedback=null; render();" class="bg-emerald-600 text-white border border-emerald-400 px-10 py-4 text-2xl font-bold rounded-2xl active:scale-95 font-mono tracking-widest">LANJUTKAN</button>
+            ` : `
+                <i class="fa-solid fa-circle-xmark text-rose-500 text-8xl mb-6 animate-pulse-alert drop-shadow-[0_0_20px_rgba(225,29,72,0.5)]"></i>
+                <h2 class="text-5xl font-extrabold text-rose-500 mb-4 font-mono">UPS, BELUM TEPAT!</h2>
+                <p class="text-2xl text-slate-300 mb-8 text-center">Jawaban yang benar adalah: <br><strong class="text-3xl text-white mt-4 block bg-slate-800 p-4 rounded-xl border border-slate-600">${qData.ans}</strong></p>
+                <button onclick="petFeedback=null; render();" class="bg-orange-600 text-white border border-orange-400 px-10 py-4 text-2xl font-bold rounded-2xl active:scale-95 font-mono tracking-widest">COBA LAGI</button>
+            `}
+        </div>`;
+    }
+
+    let optsHtml = qData.options.map((opt, i) => `
+        <button onclick="petAns('${opt}', '${qData.ans}')" class="bg-slate-800 border-2 border-slate-600 hover:border-cyan-400 hover:bg-slate-700 text-slate-200 p-6 rounded-2xl text-2xl font-semibold text-left transition-all active:scale-95 shadow-md flex items-center w-full">
+            <span class="inline-block w-12 h-12 bg-slate-900 border border-slate-600 text-cyan-400 text-center rounded-xl mr-5 leading-[2.8rem] font-mono font-bold shrink-0">${['A','B','C'][i]}</span>
+            ${opt}
+        </button>
+    `).join('');
+
+    return `
+    <div class="p-10 flex flex-col items-center h-full relative w-full overflow-y-auto animate-fade-in">
+        <button onclick="petDiff=null; petFeedback=null; render();" class="absolute top-6 left-6 text-slate-500 font-bold text-xl flex items-center gap-2 hover:bg-slate-800 p-3 rounded-xl z-20 border border-transparent hover:border-slate-600">
+            <i class="fa-solid fa-arrow-left"></i> BATAL
+        </button>
+        <div class="w-full max-w-4xl text-center mt-12 shrink-0">
+            <div class="bg-cyan-950/50 border border-cyan-500/50 text-cyan-300 px-6 py-2 rounded-full inline-block mb-8 text-xl font-bold uppercase tracking-widest font-mono">
+                TANTANGAN: ${petDiff}
+            </div>
+            <h3 class="text-4xl font-bold leading-relaxed mb-12 text-slate-100">${qData.q}</h3>
+            <div class="flex flex-col gap-4 w-full">${optsHtml}</div>
+        </div>
+    </div>`;
+}
+
+function petAns(sel, corr) {
+    if (sel === corr) {
+        petFeedback = 'benar';
+        let key = `${petLevel}-${petDiff}`;
+        if (!completedChallenges.includes(key)) completedChallenges.push(key);
+    } else {
+        petFeedback = 'salah';
+    }
+    render();
+}
+
+// 6. EVALUASI
+function getEvaluasiHTML() {
+    if (evShowResult) {
+        return `
+        <div class="p-10 flex flex-col items-center justify-center h-full text-center animate-zoom-in w-full overflow-y-auto">
+            <i class="fa-solid fa-award text-yellow-400 text-9xl mb-6 drop-shadow-[0_0_30px_rgba(250,204,21,0.5)]"></i>
+            <h2 class="text-5xl font-extrabold text-white mb-4 font-mono mt-4">EVALUASI SELESAI</h2>
+            <p class="text-3xl text-slate-400 mb-8 font-mono">SKOR AKHIR:</p>
+            <div class="text-9xl font-black text-purple-400 mb-12 drop-shadow-[0_0_20px_rgba(192,132,252,0.5)]">${Math.round(evScore)}</div>
+            <button onclick="evCurrentQ=0; evScore=0; evShowResult=false; render();" class="bg-purple-600 hover:bg-purple-500 border border-purple-400 text-white px-10 py-5 rounded-2xl text-2xl font-bold shadow-[0_0_20px_rgba(168,85,247,0.4)] active:scale-95 font-mono tracking-widest shrink-0">
+                ULANGI
+            </button>
+        </div>`;
+    }
+
+    let q = evaluasiData[evCurrentQ];
+    
+    // Init match state if needed
+    if (q.type === 'match' && evMatchState.lefts.length === 0) {
+        evMatchState.lefts = shuffle([...q.pairs]);
+        evMatchState.rights = shuffle([...q.pairs]);
+    }
+
+    let lvlCols = {
+        "Mudah": "bg-emerald-950/50 text-emerald-400 border-emerald-500/50",
+        "Sedang": "bg-orange-950/50 text-orange-400 border-orange-500/50",
+        "Sulit": "bg-rose-950/50 text-rose-400 border-rose-500/50"
+    }[q.level];
+
+    let contentHtml = '';
+
+    if (q.type === 'mcq') {
+        contentHtml = `<div class="grid grid-cols-1 gap-5 w-full">` + q.options.map((opt, i) => `
+            <button onclick="evalSubmit('${opt}' === '${q.ans}')" class="bg-slate-800 border-2 border-slate-600 hover:border-purple-400 hover:bg-slate-700 text-slate-200 p-6 rounded-2xl text-2xl font-semibold text-left transition-all active:scale-95 shadow-md flex items-center">
+                <span class="inline-block w-12 h-12 bg-slate-900 border border-slate-600 text-purple-400 text-center rounded-xl mr-5 leading-[2.8rem] font-bold font-mono shrink-0">${['A','B','C'][i]}</span>
+                ${opt}
+            </button>
+        `).join('') + `</div>`;
+    } 
+    else if (q.type === 'tf') {
+        contentHtml = `
+        <div class="flex gap-6 justify-center w-full">
+            <button onclick="evalSubmit('${q.ans}' === 'Benar')" class="flex-1 bg-emerald-600 hover:bg-emerald-500 border border-emerald-400 text-white p-8 rounded-3xl text-4xl font-black transition-all active:scale-95 font-mono">BENAR</button>
+            <button onclick="evalSubmit('${q.ans}' === 'Salah')" class="flex-1 bg-rose-600 hover:bg-rose-500 border border-rose-400 text-white p-8 rounded-3xl text-4xl font-black transition-all active:scale-95 font-mono">SALAH</button>
+        </div>`;
+    }
+    else if (q.type === 'fill') {
+        if (!evFillFeedback) {
+            contentHtml = `
+            <div class="flex flex-col items-center gap-6 w-full">
+                <input type="text" id="eval-fill-inp" value="${evFillInput}" placeholder="> KETIK JAWABANMU DI SINI..." class="w-full max-w-2xl text-3xl p-6 rounded-2xl bg-slate-900 border-2 border-slate-500 text-cyan-200 placeholder-slate-600 focus:border-cyan-400 outline-none font-mono text-center">
+                <button onclick="evalCheckFill()" class="bg-cyan-600 hover:bg-cyan-500 border border-cyan-400 text-white px-12 py-5 rounded-2xl text-2xl font-bold active:scale-95 font-mono tracking-widest mt-4">KIRIM JAWABAN</button>
+            </div>`;
+        } else {
+            let isCorr = evFillFeedback.isCorrect;
+            contentHtml = `
+            <div class="flex flex-col items-center gap-6 bg-slate-800 p-8 rounded-3xl border-2 border-slate-600 w-full max-w-2xl animate-zoom-in mx-auto">
+                <div class="flex items-center gap-4">
+                    <i class="fa-solid ${isCorr ? 'fa-circle-check text-emerald-400' : 'fa-circle-xmark text-rose-500'} text-5xl"></i>
+                    <h4 class="text-4xl font-black font-mono tracking-widest ${isCorr ? 'text-emerald-400' : 'text-rose-500'}">${isCorr ? 'TEPAT!' : 'KURANG TEPAT!'}</h4>
+                </div>
+                <div class="bg-slate-900 w-full p-6 rounded-2xl border border-slate-700 text-center mt-2">
+                    <p class="text-xl text-slate-400 mb-4 font-mono">KUNCI JAWABAN YANG DITERIMA:</p>
+                    <div class="flex flex-wrap justify-center gap-4">
+                        ${evFillFeedback.correctAns.map(a => `<span class="bg-cyan-950 border border-cyan-500 text-cyan-300 px-6 py-3 rounded-xl font-bold text-3xl font-mono">${a}</span>`).join('')}
+                    </div>
+                </div>
+                <button onclick="evalSubmit(${isCorr})" class="mt-6 bg-purple-600 hover:bg-purple-500 border border-purple-400 text-white px-12 py-4 rounded-2xl text-2xl font-bold active:scale-95 font-mono tracking-widest">LANJUT SOAL &gt;&gt;</button>
+            </div>`;
+        }
+    }
+    else if (q.type === 'match') {
+        let leftsHtml = evMatchState.lefts.map(item => {
+            let isM = evMatchState.matched.includes(item.left);
+            let isS = evMatchState.selectedLeft === item.left;
+            let cls = isM ? 'bg-emerald-900/50 border-emerald-500 text-emerald-400 opacity-60' : isS ? 'bg-cyan-900 border-cyan-400 text-cyan-100 scale-105' : 'bg-slate-800 border-slate-600 text-slate-200 hover:border-slate-400';
+            return `<button onclick="evalSelectMatch('left', \`${item.left}\`)" ${isM?'disabled':''} class="p-6 rounded-2xl text-2xl font-bold transition-all border-2 flex justify-between items-center ${cls}">${item.left} ${isM ? '<i class="fa-solid fa-check text-emerald-400"></i>' : ''}</button>`;
+        }).join('');
+
+        let rightsHtml = evMatchState.rights.map(item => {
+            let isM = evMatchState.matched.includes(item.left);
+            let isS = evMatchState.selectedRight === item.right;
+            let cls = isM ? 'bg-emerald-900/50 border-emerald-500 text-emerald-400 opacity-60' : isS ? 'bg-cyan-900 border-cyan-400 text-cyan-100 scale-105' : 'bg-slate-800 border-slate-600 text-slate-200 hover:border-slate-400';
+            return `<button onclick="evalSelectMatch('right', \`${item.right}\`)" ${isM?'disabled':''} class="p-6 rounded-2xl text-2xl font-bold transition-all border-2 flex justify-between items-center ${cls}">${isM ? '<i class="fa-solid fa-check text-emerald-400"></i> ' : ''}${item.right}</button>`;
+        }).join('');
+
+        contentHtml = `
+        <div class="flex flex-col gap-8 w-full">
+            <div class="flex flex-col md:flex-row justify-between gap-10">
+                <div class="flex-1 flex flex-col gap-4">${leftsHtml}</div>
+                <div class="flex-1 flex flex-col gap-4">${rightsHtml}</div>
+            </div>
+            <div class="text-center mt-6">
+                <button onclick="evalSubmit(false)" class="text-slate-500 hover:text-rose-400 font-bold text-xl border-b border-transparent hover:border-rose-400 transition-all font-mono">[ SULIT? LEWATI SOAL INI ]</button>
+            </div>
+        </div>`;
+    }
+
+    return `
+    <div class="p-12 flex flex-col h-full relative w-full overflow-y-auto animate-fade-in">
+        <div class="flex justify-between items-end mb-6 shrink-0">
+            <div>
+                <h2 class="text-3xl font-extrabold text-purple-400 flex items-center gap-3 mb-2 font-mono"><i class="fa-solid fa-pen-nib"></i> MULAI EVALUASI</h2>
+                <span class="text-xl font-bold text-slate-500 font-mono">SOAL [${evCurrentQ + 1}/${evaluasiData.length}]</span>
+            </div>
+            <div class="px-5 py-2 rounded-xl border-2 font-bold text-xl font-mono ${lvlCols}">Level: ${q.level}</div>
+        </div>
+        <div class="w-full bg-slate-800 rounded-full h-4 mb-10 overflow-hidden border border-slate-700 shrink-0">
+            <div class="bg-purple-500 h-full rounded-full transition-all duration-500" style="width: ${(evCurrentQ / evaluasiData.length) * 100}%"></div>
+        </div>
+        <h3 class="text-4xl font-bold leading-normal mb-10 text-slate-100 shrink-0">${q.q}</h3>
+        <div class="mt-auto w-full">${contentHtml}</div>
+    </div>`;
+}
+
+function evalSubmit(isCorrect) {
+    if (isCorrect) evScore += (100 / evaluasiData.length);
+    if (evCurrentQ < evaluasiData.length - 1) {
+        evCurrentQ++;
+        evFillInput = "";
+        evFillFeedback = null;
+        evMatchState = { lefts: [], rights: [], selectedLeft: null, selectedRight: null, matched: [] };
+    } else {
+        evShowResult = true;
+    }
+    render();
+}
+
+function evalCheckFill() {
+    let inp = document.getElementById('eval-fill-inp');
+    evFillInput = inp ? inp.value : "";
+    let q = evaluasiData[evCurrentQ];
+    let userAns = evFillInput.trim().toLowerCase();
+    let isCorr = q.ans.some(a => a.toLowerCase() === userAns);
+    evFillFeedback = { isCorrect: isCorr, correctAns: q.ans };
+    render();
+}
+
+function evalSelectMatch(side, val) {
+    if (side === 'left') evMatchState.selectedLeft = val;
+    if (side === 'right') evMatchState.selectedRight = val;
+
+    if (evMatchState.selectedLeft && evMatchState.selectedRight) {
+        let q = evaluasiData[evCurrentQ];
+        let pair = q.pairs.find(p => p.left === evMatchState.selectedLeft && p.right === evMatchState.selectedRight);
+        if (pair) evMatchState.matched.push(pair.left);
+        
+        evMatchState.selectedLeft = null;
+        evMatchState.selectedRight = null;
+        render();
+
+        if (evMatchState.matched.length === q.pairs.length) {
+            setTimeout(() => evalSubmit(true), 600);
+        }
+    } else {
+        render();
+    }
+}
+
+// 7. ASESMEN PROYEK
+function getAsesmenHTML() {
+    return `
+    <div class="p-10 flex flex-col h-full overflow-y-auto animate-fade-in">
+        <div class="flex items-center gap-4 mb-8 border-b border-indigo-500/30 pb-4 shrink-0">
+            <i class="fa-solid fa-clipboard-list text-5xl text-indigo-400 drop-shadow-[0_0_10px_rgba(99,102,241,0.5)]"></i>
+            <div>
+                <h2 class="text-4xl font-extrabold text-indigo-300 font-mono tracking-widest">ASESMEN PROYEK</h2>
+                <p class="text-xl font-medium text-slate-400 mt-1">Misi: Memanfaatkan Teknologi Digital secara Aman</p>
+            </div>
+        </div>
+        <div class="bg-slate-900 border border-indigo-500/30 p-8 rounded-3xl mb-8 shadow-lg relative overflow-hidden shrink-0">
+            <div class="absolute left-0 top-0 bottom-0 w-2 bg-indigo-500 shadow-[0_0_15px_rgba(99,102,241,0.8)]"></div>
+            <h3 class="text-2xl font-bold text-indigo-300 mb-4 font-mono">&gt; CARA MENGERJAKAN:</h3>
+            <p class="text-2xl text-slate-300 leading-relaxed">Buatlah sebuah proyek yang menceritakan bagaimana kamu menggunakan alat teknologi sehari-hari, dan bagaimana cara menjaga informasi pribadimu tetap aman. <br><br><strong class="text-white">Ikuti 4 langkah di bawah ini:</strong></p>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8 shrink-0">
+            <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl flex gap-4">
+                <div class="bg-slate-900 border border-slate-600 p-4 rounded-xl h-fit"><i class="fa-solid fa-desktop text-3xl text-blue-400"></i></div>
+                <div>
+                    <h4 class="text-xl font-bold text-blue-300 mb-2 font-mono">1. PILIH ALAT</h4>
+                    <p class="text-lg text-slate-400">Pilih 1 (satu) alat teknologi digital yang sering kamu gunakan (misalnya, ponsel, komputer). Jelaskan fungsinya dan bagaimana alat itu membantumu.</p>
+                </div>
+            </div>
+            <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl flex gap-4">
+                <div class="bg-slate-900 border border-slate-600 p-4 rounded-xl h-fit"><i class="fa-solid fa-microchip text-3xl text-emerald-400"></i></div>
+                <div>
+                    <h4 class="text-xl font-bold text-emerald-300 mb-2 font-mono">2. PERANGKAT KERAS & LUNAK</h4>
+                    <p class="text-lg text-slate-400">Tuliskan mana yang perangkat keras (hardware) dan mana yang perangkat lunak (software) pada alatmu. Beri contoh bagaimana keduanya bekerja sama.</p>
+                </div>
+            </div>
+            <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl flex gap-4">
+                <div class="bg-slate-900 border border-slate-600 p-4 rounded-xl h-fit"><i class="fa-solid fa-shield-halved text-3xl text-rose-400"></i></div>
+                <div>
+                    <h4 class="text-xl font-bold text-rose-300 mb-2 font-mono">3. ATURAN KEAMANAN</h4>
+                    <p class="text-lg text-slate-400">Jelaskan minimal 3 hal penting yang perlu kamu lakukan untuk menjaga rahasiamu tetap aman saat memakai teknologi digital tersebut.</p>
+                </div>
+            </div>
+            <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl flex gap-4">
+                <div class="bg-slate-900 border border-slate-600 p-4 rounded-xl h-fit"><i class="fa-solid fa-pen-nib text-3xl text-orange-400"></i></div>
+                <div>
+                    <h4 class="text-xl font-bold text-orange-300 mb-2 font-mono">4. HASIL KARYA</h4>
+                    <p class="text-lg text-slate-400">Kamu bisa menceritakannya dalam bentuk <strong class="text-slate-200">tulisan, poster, maupun video.</strong> Buat sekreatif mungkin ya!</p>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-auto shrink-0 pb-6">
+            <p class="text-2xl font-bold text-indigo-400 italic font-mono">~ Selamat mengerjakan proyek anak-anak hebat! ~</p>
+        </div>
+    </div>`;
+}
+
+// 8. HOTS
+function getHotsHTML() {
+    const scenario = "Budi sangat suka bermain game online di tabletnya. Ia sering bermain sampai larut malam tanpa kenal waktu. Keesokan harinya, Budi sering mengantuk di kelas, matanya merah, dan nilai ulangannya menurun. Selain itu, karena Budi kalah dalam game, ia menulis komentar kasar kepada teman bermainnya di internet.";
+    
+    let isEmpty = hotsAnswer.trim() === "";
+    let btnCls = isEmpty ? 'bg-slate-800/50 border-slate-700 text-slate-500 cursor-not-allowed' : 'bg-slate-800 hover:bg-slate-700 border-orange-500/50 text-orange-400 active:scale-95';
+
+    return `
+    <div class="p-10 flex flex-col h-full overflow-y-auto animate-fade-in w-full">
+        <div class="flex items-center gap-4 mb-8 border-b border-orange-500/30 pb-4 shrink-0">
+            <i class="fa-solid fa-brain text-5xl text-orange-400 drop-shadow-[0_0_10px_rgba(249,115,22,0.5)]"></i>
+            <h2 class="text-4xl font-extrabold text-orange-400 font-mono tracking-widest">TANTANGAN CERITA</h2>
+        </div>
+        <div class="bg-slate-900 border border-orange-500/30 p-8 rounded-3xl mb-8 shadow-lg relative overflow-hidden shrink-0">
+            <div class="absolute left-0 top-0 bottom-0 w-2 bg-orange-500 shadow-[0_0_15px_rgba(249,115,22,0.8)]"></div>
+            <h3 class="text-2xl font-bold text-orange-300 mb-4 font-mono">&gt; BACA CERITA INI:</h3>
+            <p class="text-2xl text-slate-300 leading-relaxed italic">"${scenario}"</p>
+        </div>
+        <div class="mb-8 bg-slate-800 p-6 rounded-2xl border border-slate-700 shrink-0">
+            <h3 class="text-2xl font-bold text-cyan-300 mb-4 font-mono">PERTANYAAN:</h3>
+            <ol class="list-decimal list-inside text-2xl text-slate-300 space-y-3 font-medium">
+                <li>Kesalahan apa saja yang dilakukan Budi saat menggunakan teknologi digital?</li>
+                <li>Nasihat apa yang bisa kamu berikan agar Budi menjadi pengguna teknologi yang "Bijak"?</li>
+            </ol>
+        </div>
+        <textarea id="hots-textarea" oninput="handleHotsInput(this.value)" class="w-full bg-slate-900 border-2 border-slate-600 rounded-2xl p-6 text-2xl text-slate-200 mb-8 focus:border-orange-400 focus:outline-none focus:ring-4 focus:ring-orange-900 min-h-[150px] font-mono placeholder-slate-600 shrink-0" placeholder="> Ketik jawabanmu di sini...">${hotsAnswer}</textarea>
+        
+        <div class="flex flex-col md:flex-row justify-start items-center gap-4 shrink-0">
+            <button id="hots-btn" onclick="toggleHotsRubric()" ${isEmpty ? 'disabled' : ''} class="px-8 py-4 rounded-xl text-xl font-bold transition-all shadow-md font-mono border ${btnCls}">
+                ${hotsShowRubric ? 'SEMBUNYIKAN JAWABAN' : 'GURU: CEK JAWABAN'}
+            </button>
+            <span id="hots-warn" class="text-rose-400 font-mono text-lg font-bold ${isEmpty ? 'animate-pulse' : 'hidden'}">
+                * Ketik analisismu terlebih dahulu untuk membuka kunci jawaban
+            </span>
+        </div>
+
+        ${hotsShowRubric ? `
+        <div class="mt-8 bg-emerald-950/30 border-2 border-emerald-500/50 p-6 rounded-2xl animate-zoom-in shadow-[0_0_15px_rgba(16,185,129,0.1)] shrink-0 mb-6">
+            <h4 class="text-2xl font-bold text-emerald-400 mb-3 font-mono">KUNCI JAWABAN:</h4>
+            <ul class="list-disc list-inside text-xl text-emerald-100 space-y-2">
+                <li><strong class="text-emerald-300">Kesalahan Budi:</strong> Tidak membatasi waktu main (Screen Time) sehingga mengantuk/nilai turun, dan meninggalkan jejak digital buruk dengan berkomentar kasar.</li>
+                <li><strong class="text-emerald-300">Nasihat Bijak:</strong> Budi harus membuat jadwal main alat digital (setelah belajar dan tidak sampai malam) untuk menjaga kesehatan. Budi juga harus menjaga kesopanan karena komentar buruk akan terekam (Jejak Digital).</li>
+            </ul>
+        </div>` : ''}
+    </div>`;
+}
+
+function handleHotsInput(val) {
+    hotsAnswer = val;
+    let isEmpty = val.trim() === "";
+    let btn = document.getElementById('hots-btn');
+    let warn = document.getElementById('hots-warn');
+    if (isEmpty) {
+        btn.disabled = true;
+        btn.className = "px-8 py-4 rounded-xl text-xl font-bold transition-all shadow-md font-mono border bg-slate-800/50 border-slate-700 text-slate-500 cursor-not-allowed";
+        if(warn) { warn.classList.remove('hidden'); warn.classList.add('animate-pulse'); }
+        if(hotsShowRubric) { hotsShowRubric = false; render(); } // Auto hide if cleared
+    } else {
+        btn.disabled = false;
+        btn.className = "px-8 py-4 rounded-xl text-xl font-bold transition-all shadow-md font-mono border bg-slate-800 hover:bg-slate-700 border-orange-500/50 text-orange-400 active:scale-95";
+        if(warn) warn.classList.add('hidden');
+    }
+}
+
+function toggleHotsRubric() {
+    hotsShowRubric = !hotsShowRubric;
+    render();
+}
+
+// Initial Render
+render();
+</script>
+</body>
+</html>
